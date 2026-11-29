@@ -1,0 +1,18 @@
+{
+  "id": "obsidian-prism",
+  "name": "黑曜棱镜",
+  "nameEn": "Obsidian Prism",
+  "author": "yhPrime",
+  "tagline": "四套配色、毛玻璃与动态壁纸",
+  "description": "把 Obsidian Prism 的观感带进 DeepSeek Harness：黑曜/暖炭/水晶/雪花石四套配色、毛玻璃、壁纸与上下文药瓶。",
+  "tags": [
+    "dark",
+    "glass",
+    "wallpaper",
+    "minimal"
+  ],
+  "bodyAttr": "data-dsh-prism",
+  "dshCompatibility": "0.2.2+",
+  "package": "dsh-obsidian-prism",
+  "preview": {}
+}
