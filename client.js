@@ -279,7 +279,15 @@ body[data-dsh-prism] ::selection { background: color-mix(in srgb, var(--prism-ac
 
 /* 壁纸层挂在 body 下、z-index 负层；宿主表面 token 带 alpha，透出壁纸。 */
 body[data-dsh-prism] { position: relative; }
-body[data-dsh-prism] > .dsh-prism-wallpaper { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+html:has(body[data-dsh-prism][data-prism-wallpaper]) { background: transparent !important; }
+/* 说明：宿主自己的根层不透明，纯垫底会被整块盖住；这里做成“环境光”浮层（混合模式 + 低不透明度），
+   既保留动态壁纸的观感，又不动宿主底色与布局。 */
+body[data-ds-dark-theme] > .dsh-prism-wallpaper { mix-blend-mode: screen; }
+body:not([data-ds-dark-theme]) > .dsh-prism-wallpaper { mix-blend-mode: multiply; }
+body[data-dsh-prism] > .dsh-prism-wallpaper {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+  opacity: calc(var(--prism-wallpaper-opacity, 0.55) * 0.45);
+}
 
 /* 侧栏：背景 token 已半透明，这里只补模糊与高光。 */
 body[data-dsh-prism] [class*="_sidebarCol"] {
@@ -375,12 +383,16 @@ body[data-dsh-prism][data-prism-motion] [role="button"]:active {
 `;
 
     const WALLPAPER_CSS = `
+/* 壁纸层在 body 负层；开壁纸时把 body 与 .frame 的底色让开，否则两层 alpha 叠成实色。 */
+body[data-dsh-prism][data-prism-wallpaper] { background-color: transparent !important; }
+body[data-dsh-prism][data-prism-wallpaper] .frame { background-color: transparent !important; }
+
 body[data-dsh-prism] .dsh-prism-wallpaper { opacity: 1; }
-body[data-dsh-prism] .dsh-prism-wallpaper__aurora { position: absolute; inset: -12%; filter: blur(64px) saturate(130%); opacity: var(--prism-wallpaper-opacity, 0.55); }
+body[data-dsh-prism] .dsh-prism-wallpaper__aurora { position: absolute; inset: -18%; filter: blur(96px) saturate(125%); opacity: var(--prism-wallpaper-opacity, 0.55); }
 body[data-dsh-prism] .dsh-prism-wallpaper__blob { position: absolute; border-radius: 50%; mix-blend-mode: screen; animation: prism-drift var(--prism-wallpaper-speed, 26s) ease-in-out infinite alternate; }
-body[data-dsh-prism] .dsh-prism-wallpaper__blob:nth-child(1) { width: 46vmax; height: 46vmax; left: -8%; top: -12%; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--prism-accent) 78%, transparent), transparent 68%); }
-body[data-dsh-prism] .dsh-prism-wallpaper__blob:nth-child(2) { width: 38vmax; height: 38vmax; right: -6%; top: 18%; background: radial-gradient(circle at 60% 40%, color-mix(in srgb, var(--prism-accent) 42%, #5AC8FA 58%), transparent 66%); animation-duration: calc(var(--prism-wallpaper-speed, 26s) * 1.35); }
-body[data-dsh-prism] .dsh-prism-wallpaper__blob:nth-child(3) { width: 42vmax; height: 42vmax; left: 18%; bottom: -18%; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--prism-accent) 30%, #FF7AB6 70%), transparent 70%); animation-duration: calc(var(--prism-wallpaper-speed, 26s) * 0.8); }
+body[data-dsh-prism] .dsh-prism-wallpaper__blob:nth-child(1) { width: 46vmax; height: 46vmax; left: -8%; top: -12%; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--prism-accent) 55%, transparent), transparent 70%); }
+body[data-dsh-prism] .dsh-prism-wallpaper__blob:nth-child(2) { width: 38vmax; height: 38vmax; right: -6%; top: 18%; background: radial-gradient(circle at 60% 40%, color-mix(in srgb, var(--prism-accent) 32%, #5AC8FA 68%), transparent 68%); animation-duration: calc(var(--prism-wallpaper-speed, 26s) * 1.35); }
+body[data-dsh-prism] .dsh-prism-wallpaper__blob:nth-child(3) { width: 42vmax; height: 42vmax; left: 18%; bottom: -18%; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--prism-accent) 22%, #FF7AB6 78%), transparent 72%); animation-duration: calc(var(--prism-wallpaper-speed, 26s) * 0.8); }
 @keyframes prism-drift {
   0% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(4vw, -3vh, 0) scale(1.12); }
@@ -413,7 +425,7 @@ body[data-dsh-prism] .dsh-prism-cursor {
 
     const VIAL_CSS = `
 body[data-dsh-prism] .dsh-prism-vial {
-  position: fixed; left: 18px; bottom: 84px; z-index: 60;
+  position: fixed; right: 18px; bottom: 200px; z-index: 60;
   width: 52px; height: 132px; pointer-events: auto;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   filter: drop-shadow(0 10px 22px rgba(0,0,0,0.35));
@@ -476,7 +488,7 @@ body[data-dsh-prism] .dsh-prism-vial__meter i { display: block; height: 100%; wi
 
     const COMPANION_CSS = `
 body[data-dsh-prism] .dsh-prism-buddy {
-  position: fixed; right: 22px; bottom: 20px; z-index: 55;
+  position: fixed; right: 18px; bottom: 118px; z-index: 45;
   width: 64px; height: 64px; pointer-events: auto; cursor: pointer;
   filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35));
   animation: prism-bob 3.2s ease-in-out infinite;
@@ -689,6 +701,21 @@ body[data-dsh-prism][data-prism-cot] [data-cot-translation]:hover [class*="toolb
         host.appendChild(image);
         host.appendChild(grain);
         window.document.body.appendChild(host);
+        const BASE_TOKEN = "--dsw-alias-bg-base";
+        let savedBase = null;
+        function setBackdrop(settings) {
+          const on = !!settings.modules.wallpaper;
+          if (on) {
+            if (savedBase === null) savedBase = window.document.body.style.getPropertyValue(BASE_TOKEN);
+          }
+          if (on) {
+            window.document.body.style.setProperty(BASE_TOKEN, "color-mix(in srgb, var(--prism-bg) 58%, transparent)");
+          } else if (savedBase !== null) {
+            if (savedBase) window.document.body.style.setProperty(BASE_TOKEN, savedBase);
+            else window.document.body.style.removeProperty(BASE_TOKEN);
+            savedBase = null;
+          }
+        }
         return {
           update(settings) {
             const wp = settings.wallpaper;
@@ -699,6 +726,7 @@ body[data-dsh-prism][data-prism-cot] [data-cot-translation]:hover [class*="toolb
             aurora.style.display = useImage ? "none" : "";
             image.style.display = useImage ? "" : "none";
             if (useImage) image.style.setProperty("--prism-wallpaper-image", `url("${String(wp.url).replace(/"/g, "%22")}")`);
+            setBackdrop(settings);
           },
           destroy() {
             if (host.parentNode) host.parentNode.removeChild(host);
@@ -903,6 +931,21 @@ body[data-dsh-prism][data-prism-cot] [data-cot-translation]:hover [class*="toolb
         host.appendChild(canvas);
         host.appendChild(bubble);
         window.document.body.appendChild(host);
+        const BASE_TOKEN = "--dsw-alias-bg-base";
+        let savedBase = null;
+        function setBackdrop(settings) {
+          const on = !!settings.modules.wallpaper;
+          if (on) {
+            if (savedBase === null) savedBase = window.document.body.style.getPropertyValue(BASE_TOKEN);
+          }
+          if (on) {
+            window.document.body.style.setProperty(BASE_TOKEN, "color-mix(in srgb, var(--prism-bg) 58%, transparent)");
+          } else if (savedBase !== null) {
+            if (savedBase) window.document.body.style.setProperty(BASE_TOKEN, savedBase);
+            else window.document.body.style.removeProperty(BASE_TOKEN);
+            savedBase = null;
+          }
+        }
 
         const SPRITE = [
           "......1111......",

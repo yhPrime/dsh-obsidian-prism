@@ -1,6 +1,6 @@
 {
   "name": "dsh-obsidian-prism",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Obsidian Prism 的 DSH 主题版：四套配色、毛玻璃、动态壁纸、光标水波、上下文药瓶、像素伙伴",
   "type": "module",
@@ -18,7 +18,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "docs/preview/*.webp"
   ],
   "dsh": {
     "bundle": {
